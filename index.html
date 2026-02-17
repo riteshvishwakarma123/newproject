@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATM - Automated Teller Machine</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Login Screen -->
+        <div id="loginScreen" class="screen active">
+            <div class="atm-header">
+                <h1>🏦 ATM</h1>
+                <p>Automated Teller Machine</p>
+            </div>
+            <div class="login-form">
+                <h2>Login</h2>
+                <div class="form-group">
+                    <label for="accountNumber">Account Number (12 digits)</label>
+                    <input type="text" id="accountNumber" placeholder="Enter 12-digit Account Number" maxlength="12">
+                </div>
+                <div class="form-group">
+                    <label for="pin">PIN</label>
+                    <input type="password" id="pin" placeholder="Enter PIN" maxlength="6">
+                </div>
+                <button onclick="handleLogin()" class="btn btn-primary">Login</button>
+                <div id="loginError" class="error-message"></div>
+                <div style="text-align: center; margin-top: 20px;">
+                    <p style="color: #666; margin-bottom: 10px;">Don't have an account?</p>
+                    <button onclick="showScreen('registerScreen')" class="btn btn-secondary">Create New Account</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Registration Screen -->
+        <div id="registerScreen" class="screen">
+            <div class="atm-header">
+                <h1>🏦 ATM</h1>
+                <p>Create New Account</p>
+            </div>
+            <div class="login-form">
+                <h2>Registration</h2>
+                <div class="form-group">
+                    <label for="regName">Full Name</label>
+                    <input type="text" id="regName" placeholder="Enter your full name">
+                </div>
+                <div class="form-group">
+                    <label for="regPin">PIN (4-6 digits)</label>
+                    <input type="password" id="regPin" placeholder="Enter PIN (4-6 digits)" maxlength="6">
+                </div>
+                <div class="form-group">
+                    <label for="regConfirmPin">Confirm PIN</label>
+                    <input type="password" id="regConfirmPin" placeholder="Confirm PIN" maxlength="6">
+                </div>
+                <div class="form-group">
+                    <label for="regInitialBalance">Initial Deposit (Optional)</label>
+                    <input type="number" id="regInitialBalance" placeholder="Enter initial deposit amount" min="0" step="0.01" value="0">
+                </div>
+                <p style="font-size: 0.9em; color: #666; margin-bottom: 15px; text-align: center;">
+                    <strong>Note:</strong> Your 12-digit Account Number will be generated automatically after registration.
+                </p>
+                <button onclick="handleRegistration()" class="btn btn-primary">Create Account</button>
+                <div id="registerMessage" class="message"></div>
+                <div style="text-align: center; margin-top: 20px;">
+                    <button onclick="showScreen('loginScreen')" class="btn btn-secondary" style="width: auto; padding: 10px 20px;">← Back to Login</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Menu Screen -->
+        <div id="mainMenuScreen" class="screen">
+            <div class="atm-header">
+                <h1>🏦 ATM</h1>
+                <p id="welcomeMessage">Welcome, User</p>
+            </div>
+            <div class="menu-grid">
+                <button class="menu-btn" onclick="showScreen('balanceScreen')">
+                    <span class="icon">💰</span>
+                    <span>Check Balance</span>
+                </button>
+                <button class="menu-btn" onclick="showScreen('depositScreen')">
+                    <span class="icon">💵</span>
+                    <span>Deposit</span>
+                </button>
+                <button class="menu-btn" onclick="showScreen('withdrawScreen')">
+                    <span class="icon">💸</span>
+                    <span>Withdraw</span>
+                </button>
+                <button class="menu-btn" onclick="showScreen('transferScreen')">
+                    <span class="icon">🔄</span>
+                    <span>Transfer</span>
+                </button>
+                <button class="menu-btn" onclick="showScreen('historyScreen')">
+                    <span class="icon">📋</span>
+                    <span>Transaction History</span>
+                </button>
+                <button class="menu-btn" onclick="showScreen('changePinScreen')">
+                    <span class="icon">🔒</span>
+                    <span>Change PIN</span>
+                </button>
+                <button class="menu-btn" onclick="showScreen('accountInfoScreen')">
+                    <span class="icon">👤</span>
+                    <span>Account Info</span>
+                </button>
+                <button class="menu-btn logout-btn" onclick="handleLogout()">
+                    <span class="icon">🚪</span>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Balance Screen -->
+        <div id="balanceScreen" class="screen">
+            <div class="screen-header">
+                <button class="back-btn" onclick="showScreen('mainMenuScreen')">← Back</button>
+                <h2>Account Balance</h2>
+            </div>
+            <div class="balance-display">
+                <div class="balance-card">
+                    <p class="balance-label">Available Balance</p>
+                    <p class="balance-amount" id="balanceAmount">₹0.00</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Deposit Screen -->
+        <div id="depositScreen" class="screen">
+            <div class="screen-header">
+                <button class="back-btn" onclick="showScreen('mainMenuScreen')">← Back</button>
+                <h2>Deposit Money</h2>
+            </div>
+            <div class="form-container">
+                <div class="form-group">
+                    <label for="depositAmount">Amount</label>
+                    <input type="number" id="depositAmount" placeholder="Enter amount" min="1" step="0.01">
+                </div>
+                <button onclick="handleDeposit()" class="btn btn-primary">Deposit</button>
+                <div id="depositMessage" class="message"></div>
+            </div>
+        </div>
+
+        <!-- Withdraw Screen -->
+        <div id="withdrawScreen" class="screen">
+            <div class="screen-header">
+                <button class="back-btn" onclick="showScreen('mainMenuScreen')">← Back</button>
+                <h2>Withdraw Money</h2>
+            </div>
+            <div class="form-container">
+                <div class="form-group">
+                    <label for="withdrawAmount">Amount</label>
+                    <input type="number" id="withdrawAmount" placeholder="Enter amount" min="1" step="0.01">
+                </div>
+                <div class="quick-amounts">
+                    <button class="quick-btn" onclick="setQuickAmount(500)">₹500</button>
+                    <button class="quick-btn" onclick="setQuickAmount(1000)">₹1000</button>
+                    <button class="quick-btn" onclick="setQuickAmount(2000)">₹2000</button>
+                    <button class="quick-btn" onclick="setQuickAmount(5000)">₹5000</button>
+                </div>
+                <button onclick="handleWithdraw()" class="btn btn-primary">Withdraw</button>
+                <div id="withdrawMessage" class="message"></div>
+            </div>
+        </div>
+
+        <!-- Transfer Screen -->
+        <div id="transferScreen" class="screen">
+            <div class="screen-header">
+                <button class="back-btn" onclick="showScreen('mainMenuScreen')">← Back</button>
+                <h2>Transfer Money</h2>
+            </div>
+            <div class="form-container">
+                <div class="form-group">
+                    <label for="transferAccount">Target Account Number (12 digits)</label>
+                    <input type="text" id="transferAccount" placeholder="Enter 12-digit account number" maxlength="12">
+                </div>
+                <div class="form-group">
+                    <label for="transferAmount">Amount</label>
+                    <input type="number" id="transferAmount" placeholder="Enter amount" min="1" step="0.01">
+                </div>
+                <button onclick="handleTransfer()" class="btn btn-primary">Transfer</button>
+                <div id="transferMessage" class="message"></div>
+            </div>
+        </div>
+
+        <!-- Transaction History Screen -->
+        <div id="historyScreen" class="screen">
+            <div class="screen-header">
+                <button class="back-btn" onclick="showScreen('mainMenuScreen')">← Back</button>
+                <h2>Transaction History</h2>
+            </div>
+            <div class="history-container">
+                <div id="historyList" class="history-list"></div>
+            </div>
+        </div>
+
+        <!-- Change PIN Screen -->
+        <div id="changePinScreen" class="screen">
+            <div class="screen-header">
+                <button class="back-btn" onclick="showScreen('mainMenuScreen')">← Back</button>
+                <h2>Change PIN</h2>
+            </div>
+            <div class="form-container">
+                <div class="form-group">
+                    <label for="oldPin">Current PIN</label>
+                    <input type="password" id="oldPin" placeholder="Enter current PIN" maxlength="6">
+                </div>
+                <div class="form-group">
+                    <label for="newPin">New PIN</label>
+                    <input type="password" id="newPin" placeholder="Enter new PIN" maxlength="6">
+                </div>
+                <div class="form-group">
+                    <label for="confirmPin">Confirm New PIN</label>
+                    <input type="password" id="confirmPin" placeholder="Confirm new PIN" maxlength="6">
+                </div>
+                <button onclick="handleChangePin()" class="btn btn-primary">Change PIN</button>
+                <div id="changePinMessage" class="message"></div>
+            </div>
+        </div>
+
+        <!-- Account Info Screen -->
+        <div id="accountInfoScreen" class="screen">
+            <div class="screen-header">
+                <button class="back-btn" onclick="showScreen('mainMenuScreen')">← Back</button>
+                <h2>Account Information</h2>
+            </div>
+            <div class="info-container">
+                <div class="info-card">
+                    <div class="info-item">
+                        <span class="info-label">Account Number:</span>
+                        <span class="info-value" id="infoAccountNumber">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Name:</span>
+                        <span class="info-value" id="infoName">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Balance:</span>
+                        <span class="info-value" id="infoBalance">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Total Transactions:</span>
+                        <span class="info-value" id="infoTransactions">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Registration Success Screen -->
+        <div id="registrationSuccessScreen" class="screen">
+            <div class="atm-header">
+                <h1>✅ Account Created!</h1>
+            </div>
+            <div class="success-container">
+                <div class="success-card">
+                    <div class="success-icon">🎉</div>
+                    <h2>Registration Successful!</h2>
+                    <p style="color: #666; margin-bottom: 30px;">Please save your account details:</p>
+                    
+                    <div class="account-details-box">
+                        <div class="detail-item">
+                            <span class="detail-label">Account Number:</span>
+                            <span class="detail-value" id="successAccountNumber">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Name:</span>
+                            <span class="detail-value" id="successName">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Initial Balance:</span>
+                            <span class="detail-value" id="successBalance">-</span>
+                        </div>
+                    </div>
+                    
+                    <div class="warning-box">
+                        <p style="margin: 0; font-size: 0.9em;">
+                            <strong>⚠️ Important:</strong> Please note down your Account Number. You will need it to login.
+                        </p>
+                    </div>
+                    
+                    <button onclick="goToLoginAfterRegistration()" class="btn btn-primary" style="margin-top: 30px;">
+                        Continue to Login
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
+
